@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF7F0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="PRIME MODE">
+<title>PRIME MODE</title>
+<script src="/uv/uv.bundle.js"></script>
+<script src="/uv/uv.config.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --orange:#FF6A00;
+    --orange-2:#FF9A3D;
+    --bg:#FFF7F0;
+    --card:rgba(255,255,255,.78);
+    --fill:rgba(120,120,128,.12);
+    --text:#1c1c1e;
+    --text-2:#6e6e73;
+    --sep:rgba(60,60,67,.14);
+    --bar:rgba(249,249,249,.82);
+    --sat:env(safe-area-inset-top,0px);
+    --sab:env(safe-area-inset-bottom,0px);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0d0d0f;
+      --card:rgba(44,44,46,.72);
+      --fill:rgba(118,118,128,.28);
+      --text:#f5f5f7;
+      --text-2:#98989f;
+      --sep:rgba(255,255,255,.12);
+      --bar:rgba(28,28,30,.82);
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","IBM Plex Sans Arabic","Segoe UI",system-ui,sans-serif;
+    background:var(--bg);color:var(--text);overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* خلفية هادية بدل البقع المتحركة (أخف على الموبايل) */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(520px 360px at 15% -5%,rgba(255,138,0,.32),transparent 70%),
+      radial-gradient(460px 340px at 100% 35%,rgba(255,170,100,.22),transparent 70%);
+  }
+  button{font:inherit;color:inherit;border:none;background:none;cursor:pointer}
+  input{font:inherit;color:inherit}
+
+  /* ---------- الشاشة الرئيسية ---------- */
+  #home{
+    position:relative;z-index:1;min-height:100dvh;
+    max-width:560px;margin:0 auto;
+    padding:calc(var(--sat) + 28px) 20px calc(var(--sab) + 32px);
+    transition:opacity .25s ease,transform .25s ease;
+  }
+  #home.hidden{opacity:0;transform:scale(.97);pointer-events:none;position:fixed;inset:0;visibility:hidden}
+
+  .hero{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+  .app-icon{
+    width:60px;height:60px;border-radius:14px;flex:none;
+    background:linear-gradient(145deg,var(--orange),var(--orange-2));
+    display:grid;place-items:center;font-size:30px;
+    box-shadow:0 8px 20px rgba(255,106,0,.35),inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  .hero h1{font-size:30px;font-weight:700;letter-spacing:-.5px;line-height:1.1}
+  .hero h1 span{color:var(--orange)}
+  .hero p{color:var(--text-2);font-size:14px;margin-top:4px}
+
+  .status{
+    display:inline-flex;align-items:center;gap:7px;margin-bottom:16px;
+    font-size:12px;font-weight:600;color:var(--text-2);
+    background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    padding:6px 12px;border-radius:100px;
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:#FF9F0A}
+  .status.ok .dot{background:#30D158;animation:pulse 1.8s infinite}
+  .status.err .dot{background:#FF453A}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(48,209,88,.5)}100%{box-shadow:0 0 0 8px rgba(48,209,88,0)}}
+
+  /* شريط البحث بشكل iOS */
+  .searchbar{
+    display:flex;align-items:center;gap:10px;
+    background:var(--fill);border-radius:14px;padding:0 14px;height:46px;
+    transition:box-shadow .2s;
+  }
+  .searchbar:focus-within{box-shadow:0 0 0 3px rgba(255,106,0,.25)}
+  .searchbar svg{width:18px;height:18px;flex:none;color:var(--text-2)}
+  .searchbar input{
+    flex:1;min-width:0;height:100%;background:none;border:none;outline:none;
+    font-size:17px;/* 16px+ يمنع الزوم التلقائي في iOS */
+  }
+  .searchbar input::placeholder{color:var(--text-2)}
+  .searchbar.shake{animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+  /* Segmented control */
+  .seg{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:12px;
+    background:var(--fill);border-radius:10px;padding:2px;
+  }
+  .seg button{padding:7px 0;border-radius:8px;font-size:13px;font-weight:600;color:var(--text-2);transition:.2s}
+  .seg button.on{background:#fff;color:#1c1c1e;box-shadow:0 2px 6px rgba(0,0,0,.14)}
+  @media (prefers-color-scheme:dark){.seg button.on{background:#636366;color:#fff}}
+
+  .go{
+    width:100%;height:50px;margin-top:14px;border-radius:14px;
+    background:linear-gradient(90deg,var(--orange),#FF8A2A);color:#fff;
+    font-size:17px;font-weight:700;box-shadow:0 8px 20px rgba(255,106,0,.3);
+    transition:transform .15s,opacity .15s;
+  }
+  .go:active{transform:scale(.97);opacity:.9}
+
+  /* عناوين الأقسام */
+  .section-title{
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:13px;font-weight:600;color:var(--text-2);
+    margin:28px 6px 10px;text-transform:uppercase;letter-spacing:.3px;
+  }
+  .section-title button{font-size:13px;color:var(--orange);font-weight:600}
+
+  /* المفضلة: أيقونات تطبيقات */
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 8px}
+  .app{display:flex;flex-direction:column;align-items:center;gap:7px;transition:transform .15s}
+  .app:active{transform:scale(.9)}
+  .app .ic{
+    width:62px;height:62px;border-radius:15px;display:grid;place-items:center;font-size:30px;
+    box-shadow:0 6px 14px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .app span{font-size:12px;font-weight:500}
+
+  /* قائمة مجمّعة (inset grouped) */
+  .group{background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:14px;overflow:hidden}
+  .row{
+    display:flex;align-items:center;gap:12px;width:100%;text-align:right;
+    padding:12px 14px;position:relative;
+  }
+  .row:active{background:var(--fill)}
+  .row + .row::before{content:"";position:absolute;top:0;right:54px;left:0;height:.5px;background:var(--sep)}
+  .row .fav{
+    width:30px;height:30px;border-radius:8px;background:var(--fill);
+    display:grid;place-items:center;font-size:15px;flex:none;
+  }
+  .row .t{flex:1;min-width:0}
+  .row .t b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .t small{display:block;font-size:12px;color:var(--text-2);direction:ltr;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row svg{width:14px;height:14px;color:var(--text-2);opacity:.6;flex:none}
+  .empty{padding:18px;text-align:center;color:var(--text-2);font-size:14px}
+
+  .note{color:var(--text-2);font-size:12px;line-height:1.8;text-align:center;margin-top:26px;opacity:.85}
+
+  /* ---------- شاشة التصفح ---------- */
+  #browser{
+    position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;
+    background:var(--bg);visibility:hidden;opacity:0;transform:translateY(24px);
+    transition:opacity .25s ease,transform .25s ease,visibility 0s .25s;
+  }
+  #browser.show{visibility:visible;opacity:1;transform:none;transition:opacity .25s ease,transform .25s ease}
+  .navbar{
+    padding:calc(var(--sat) + 8px) 12px 8px;
+    background:var(--bar);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);
+    border-bottom:.5px solid var(--sep);
+  }
+  .urlpill{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    height:36px;border-radius:10px;background:var(--fill);
+    font-size:14px;font-weight:500;direction:ltr;padding:0 12px;
+  }
+  .urlpill svg{width:12px;height:12px;color:var(--text-2)}
+  .urlpill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #viewer{flex:1;width:100%;border:none;background:#fff}
+  .toolbar{
+    display:flex;justify-content:space-around;align-items:center;
+    padding:6px 8px calc(var(--sab) + 6px);
+    background:var(--bar);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);
+    border-top:.5px solid var(--sep);
+  }
+  .toolbar button{width:56px;height:44px;display:grid;place-items:center;color:var(--orange);transition:opacity .15s,transform .15s}
+  .toolbar button:active{opacity:.4;transform:scale(.9)}
+  .toolbar svg{width:24px;height:24px}
+</style>
+</head>
+<body>
+
+<!-- الرئيسية -->
+<main id="home">
+  <div class="hero">
+    <div class="app-icon">⚡</div>
+    <div>
+      <h1>PRIME <span>MODE</span></h1>
+      <p>تصفح بحرية .. بسرعة .. وبخصوصية</p>
+    </div>
+  </div>
+
+  <div class="status" id="status"><span class="dot"></span><span id="statusText">جاري التجهيز…</span></div>
+
+  <div class="searchbar" id="searchbar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="omni" type="text" inputmode="url" enterkeyhint="go" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ابحث أو اكتب رابط موقع">
+  </div>
+
+  <div class="seg" id="seg" role="tablist">
+    <button data-e="google" class="on">Google</button>
+    <button data-e="bing">Bing</button>
+    <button data-e="duck">DuckDuckGo</button>
+    <button data-e="youtube">YouTube</button>
+  </div>
+
+  <button class="go" id="goBtn">انطلق</button>
+
+  <div class="section-title"><span>المفضلة</span></div>
+  <div class="grid" id="favs"></div>
+
+  <div class="section-title"><span>آخر ما زرته</span><button id="clearBtn">مسح</button></div>
+  <div class="group" id="recents"></div>
+
+  <p class="note">لو موقع وقف أو بطّأ، دوس زر التحديث من الشريط اللي تحت.<br>بعض المواقع (زي جوجل وتيك توك) ممكن تطلب كابتشا أو تمنع البروكسيات.</p>
+</main>
+
+<!-- التصفح -->
+<section id="browser" aria-hidden="true">
+  <div class="navbar">
+    <div class="urlpill">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a5 5 0 00-5 5v3H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2h-1V6a5 5 0 00-5-5zm-3 8V6a3 3 0 016 0v3H9z"/></svg>
+      <span id="host">—</span>
+    </div>
+  </div>
+  <iframe id="viewer" src="about:blank" allow="fullscreen; autoplay; clipboard-write"></iframe>
+  <div class="toolbar">
+    <!-- في RTL: "رجوع" سهمه ناحية اليمين -->
+    <button id="backBtn" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button id="fwdBtn" aria-label="للأمام"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="reloadBtn" aria-label="تحديث"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35A7.95 7.95 0 0012 4a8 8 0 108 8h-2a6 6 0 11-1.76-4.24L13 11h7V4l-2.35 2.35z"/></svg></button>
+    <button id="homeBtn" aria-label="الرئيسية"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></button>
+  </div>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const engines = {
+  google:  q => "https://www.google.com/search?q=" + encodeURIComponent(q),
+  bing:    q => "https://www.bing.com/search?q=" + encodeURIComponent(q),
+  duck:    q => "https://duckduckgo.com/?q=" + encodeURIComponent(q),
+  youtube: q => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q)
+};
+const favorites = [
+  {n:"YouTube",  u:"https://www.youtube.com",  i:"▶️", c:"linear-gradient(145deg,#FF3B30,#FF6B5E)"},
+  {n:"Google",   u:"https://www.google.com",   i:"🔍", c:"linear-gradient(145deg,#4285F4,#6FA3FF)"},
+  {n:"TikTok",   u:"https://www.tiktok.com",   i:"🎵", c:"linear-gradient(145deg,#111,#3a3a3c)"},
+  {n:"Facebook", u:"https://www.facebook.com", i:"👍", c:"linear-gradient(145deg,#1877F2,#4C9BFF)"}
+];
+
+/* تخزين آمن (ممكن يتمنع في التصفح الخاص) */
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+
+let engine = store.get('pm_engine', 'google');
+if(!engines[engine]) engine = 'google';
+
+/* ---------- تسجيل الـ Service Worker والانتظار عليه ---------- */
+let swReady = false;
+const swPromise = (async () => {
+  if(!('serviceWorker' in navigator)) throw new Error('no-sw');
+  await navigator.serviceWorker.register('/uv/uv.sw.js', { scope: __uv$config.prefix });
+  await navigator.serviceWorker.ready;
+  swReady = true;
+  setStatus('ok', 'البروكسي شغال');
+})().catch(err => {
+  console.error('SW error:', err);
+  setStatus('err', location.protocol === 'http:' && location.hostname !== 'localhost'
+    ? 'محتاج HTTPS عشان يشتغل' : 'تعذر تشغيل البروكسي');
+});
+function setStatus(cls, text){
+  $('status').className = 'status ' + cls;
+  $('statusText').textContent = text;
+}
+
+/* ---------- تحويل المدخل لرابط أو بحث ---------- */
+function resolveInput(raw){
+  const v = raw.trim();
+  if(!v) return null;
+  if(/^https?:\/\//i.test(v)) return v;
+  if(!/\s/.test(v) && /^[\w-]+(\.[\w-]+)+(:\d+)?(\/.*)?$/.test(v)) return 'https://' + v;
+  return engines[engine](v);
+}
+
+/* ---------- فتح / إغلاق المتصفح ---------- */
+async function openUV(url){
+  try{ await swPromise; }catch(e){ return alert('البروكسي مش جاهز: تأكد إن الموقع على HTTPS وملفات /uv موجودة.'); }
+  addRecent(url);
+  $('viewer').src = __uv$config.prefix + __uv$config.encodeUrl(url);
+  setHost(url);
+  $('home').classList.add('hidden');
+  $('browser').classList.add('show');
+  $('browser').setAttribute('aria-hidden', 'false');
+}
+function goHome(){
+  $('viewer').src = 'about:blank';
+  $('browser').classList.remove('show');
+  $('browser').setAttribute('aria-hidden', 'true');
+  $('home').classList.remove('hidden');
+  renderRecents();
+}
+function setHost(url){
+  try{ $('host').textContent = new URL(url).hostname.replace(/^www\./, ''); }
+  catch(e){ $('host').textContent = url; }
+}
+/* قراءة الرابط الحالي جوه الـ iframe (نفس الـ origin فمسموح) */
+function currentUrl(){
+  try{
+    const href = $('viewer').contentWindow.location.href;
+    const prefix = location.origin + __uv$config.prefix;
+    if(href.startsWith(prefix)) return __uv$config.decodeUrl(href.slice(prefix.length));
+  }catch(e){}
+  return null;
+}
+$('viewer').addEventListener('load', () => {
+  const u = currentUrl();
+  if(u) setHost(u);
+});
+
+/* ---------- البحث / الدخول ---------- */
+function submit(){
+  const url = resolveInput($('omni').value);
+  if(!url){
+    const sb = $('searchbar');
+    sb.classList.remove('shake'); void sb.offsetWidth; sb.classList.add('shake');
+    $('omni').focus();
+    return;
+  }
+  $('omni').blur();
+  openUV(url);
+}
+$('goBtn').addEventListener('click', submit);
+$('omni').addEventListener('keydown', e => { if(e.key === 'Enter') submit(); });
+
+/* اختيار محرك البحث */
+function renderSeg(){
+  document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.e === engine));
+}
+$('seg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  engine = b.dataset.e; store.set('pm_engine', engine); renderSeg();
+});
+renderSeg();
+
+/* ---------- المفضلة ---------- */
+$('favs').innerHTML = favorites.map((f, i) =>
+  `<button class="app" data-i="${i}"><div class="ic" style="background:${f.c}">${f.i}</div><span>${f.n}</span></button>`
+).join('');
+$('favs').addEventListener('click', e => {
+  const b = e.target.closest('.app'); if(!b) return;
+  openUV(favorites[b.dataset.i].u);
+});
+
+/* ---------- آخر ما زرته ---------- */
+function addRecent(url){
+  let list = store.get('pm_recent', []).filter(x => x !== url);
+  list.unshift(url);
+  store.set('pm_recent', list.slice(0, 6));
+}
+function renderRecents(){
+  const list = store.get('pm_recent', []);
+  const box = $('recents');
+  if(!list.length){ box.innerHTML = '<div class="empty">لسه مفيش حاجة هنا</div>'; $('clearBtn').style.display = 'none'; return; }
+  $('clearBtn').style.display = '';
+  box.innerHTML = '';
+  list.forEach(u => {
+    let host = u, path = u;
+    try{ const x = new URL(u); host = x.hostname.replace(/^www\./, ''); path = x.href.replace(/^https?:\/\//, ''); }catch(e){}
+    const row = document.createElement('button');
+    row.className = 'row';
+    row.innerHTML = '<div class="fav">🌐</div><div class="t"><b></b><small></small></div>' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+    row.querySelector('b').textContent = host;       // textContent عشان نتجنب حقن HTML
+    row.querySelector('small').textContent = path;
+    row.addEventListener('click', () => openUV(u));
+    box.appendChild(row);
+  });
+}
+$('clearBtn').addEventListener('click', () => { store.set('pm_recent', []); renderRecents(); });
+renderRecents();
+
+/* ---------- شريط الأدوات ---------- */
+$('backBtn').addEventListener('click',   () => { try{ $('viewer').contentWindow.history.back(); }catch(e){} });
+$('fwdBtn').addEventListener('click',    () => { try{ $('viewer').contentWindow.history.forward(); }catch(e){} });
+$('reloadBtn').addEventListener('click', () => { try{ $('viewer').contentWindow.location.reload(); }catch(e){ $('viewer').src = $('viewer').src; } });
+$('homeBtn').addEventListener('click', goHome);
+</script>
+</body>
+</html>
