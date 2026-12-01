@@ -28,6 +28,10 @@ app.use((req, res, next) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log("Ultraviolet running on " + PORT);
-});
+if (process.env.VERCEL !== "1") {
+  app.listen(PORT, () => {
+    console.log("Ultraviolet running on " + PORT);
+  });
+}
+
+export default app;
